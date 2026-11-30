@@ -62,7 +62,7 @@ FEATURE_COLUMNS = [
 # --------------------------------
 # 4. APPLICATION TITLE
 # --------------------------------
-=======
+
 TEAMS = [
     "Afghanistan",
     "Bangladesh",
@@ -107,7 +107,7 @@ st.write(
     "Predict the expected ODI cricket score "
     "using a trained Machine Learning model."
 )
-=======
+
 @st.cache_resource
 def load_model(model_path: Path):
     if not model_path.exists():
