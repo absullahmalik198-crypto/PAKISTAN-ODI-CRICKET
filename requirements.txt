@@ -1,7 +1,12 @@
 streamlit
 pandas
 numpy
+<<<<<<< HEAD
 scikit-learn
 matplotlib
 seaborn
 mlflow
+=======
+scikit-learn==1.7.2
+xgboost
+>>>>>>> 360a296ab5a458c2e2d042d0970ce9e4b1cf9b6f
