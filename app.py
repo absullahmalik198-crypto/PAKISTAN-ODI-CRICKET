@@ -4,7 +4,7 @@ import pickle
 import pandas as pd
 import streamlit as st
 
-<<<<<<< HEAD
+
 # --------------------------------
 # 1. PAGE CONFIGURATION
 # --------------------------------
@@ -20,7 +20,7 @@ st.set_page_config(
 # --------------------------------
 =======
 st.set_page_config(page_title="Pakistan ODI Cricket Score Predictor", layout="centered")
->>>>>>> 360a296ab5a458c2e2d042d0970ce9e4b1cf9b6f
+
 
 MODEL_PATH = Path(__file__).resolve().parent / "best_odi_model.pkl"
 
