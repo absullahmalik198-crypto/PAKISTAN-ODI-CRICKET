@@ -1,5 +1,3 @@
-
-
 from pathlib import Path
 import pickle
 import pandas as pd
@@ -31,6 +29,42 @@ FEATURE_COLUMNS = [
     "Opponent_Team",
 ]
 
+TEAMS = [
+    "Afghanistan",
+    "Bangladesh",
+    "Hong Kong",
+    "India",
+    "Pakistan",
+    "Sri Lanka",
+    "UAE",
+]
+
+FORMATS = ["ODI", "T20I"]
+
+GROUNDS = [
+    "Abu Dhabi",
+    "Chandigarh",
+    "Chattogram",
+    "Colombo(PSS)",
+    "Colombo(RPS)",
+    "Colombo(SSC)",
+    "Cuttack",
+    "Dambulla",
+    "Dhaka",
+    "Dubai(DSC)",
+    "Fatullah",
+    "Kandy",
+    "Karachi",
+    "Kolkata",
+    "Lahore",
+    "Mirpur",
+    "Moratuwa",
+    "Sharjah",
+]
+
+TOSS_OPTIONS = ["Win", "Lose", "win"]
+SELECTION_OPTIONS = ["Batting", "Bowling"]
+
 
 @st.cache_resource
 def load_model(model_path: Path):
@@ -52,14 +86,13 @@ with st.form("prediction_form"):
     col1, col2 = st.columns(2)
 
     with col1:
-        team = st.text_input("Team", value="Pakistan")
-        opponent = st.text_input("Opponent", value="India")
-        batting_team = st.text_input("Batting Team", value="Pakistan")
-        opponent_team = st.text_input("Opponent Team", value="India")
-        ground = st.text_input("Ground", value="Gaddafi Stadium")
+        batting_team = st.selectbox("Batting Team", options=TEAMS, index=4)
+        bowling_team = st.selectbox("Bowling / Opponent Team", options=TEAMS, index=3)
+        match_format = st.selectbox("Format", options=FORMATS, index=0)
+        ground = st.selectbox("Ground", options=GROUNDS, index=14)
         year = st.number_input("Year", min_value=1971, max_value=2030, value=2025, step=1)
-        toss = st.text_input("Toss", value="Won")
-        selection = st.text_input("Selection", value="Bat")
+        toss = st.selectbox("Toss", options=TOSS_OPTIONS, index=0)
+        selection = st.selectbox("Selection", options=SELECTION_OPTIONS, index=0)
         run_rate = st.number_input("Run Rate", min_value=0.0, max_value=20.0, value=5.8, step=0.1)
         avg_bat_sr = st.number_input("Avg Bat Strike Rate", min_value=0.0, max_value=400.0, value=92.5, step=0.5)
 
@@ -76,31 +109,34 @@ with st.form("prediction_form"):
     submitted = st.form_submit_button("Predict Score")
 
 if submitted:
-    input_data = {
-        "Team": team.strip(),
-        "Opponent": opponent.strip(),
-        "Format": "ODI",
-        "Ground": ground.strip(),
-        "Year": int(year),
-        "Toss": toss.strip(),
-        "Selection": selection.strip(),
-        "Wicket Lost": int(wicket_lost),
-        "Fours": int(fours),
-        "Sixes": int(sixes),
-        "Extras": int(extras),
-        "Run Rate": float(run_rate),
-        "Avg Bat Strike Rate": float(avg_bat_sr),
-        "Highest Score": int(highest_score),
-        "Wicket Taken": int(wicket_taken),
-        "Given Extras": int(given_extras),
-        "Highest Individual wicket": int(highest_ind_wicket),
-        "Batting_Team": batting_team.strip(),
-        "Opponent_Team": opponent_team.strip(),
-    }
+    if batting_team == bowling_team:
+        st.warning("Batting Team and Bowling / Opponent Team must be different.")
+    else:
+        input_data = {
+            "Team": batting_team,
+            "Opponent": bowling_team,
+            "Format": match_format,
+            "Ground": ground,
+            "Year": int(year),
+            "Toss": toss,
+            "Selection": selection,
+            "Wicket Lost": int(wicket_lost),
+            "Fours": int(fours),
+            "Sixes": int(sixes),
+            "Extras": int(extras),
+            "Run Rate": float(run_rate),
+            "Avg Bat Strike Rate": float(avg_bat_sr),
+            "Highest Score": int(highest_score),
+            "Wicket Taken": int(wicket_taken),
+            "Given Extras": int(given_extras),
+            "Highest Individual wicket": int(highest_ind_wicket),
+            "Batting_Team": batting_team,
+            "Opponent_Team": bowling_team,
+        }
 
-    try:
-        input_df = pd.DataFrame([input_data], columns=FEATURE_COLUMNS)
-        prediction = model.predict(input_df)[0]
-        st.success(f"Predicted Score: {round(float(prediction), 2)}")
-    except Exception as exc:
-        st.error(f"Prediction failed: {exc}")   
+        try:
+            input_df = pd.DataFrame([input_data], columns=FEATURE_COLUMNS)
+            prediction = model.predict(input_df)[0]
+            st.success(f"Predicted Score: {round(float(prediction), 2)}")
+        except Exception as exc:
+            st.error(f"Prediction failed: {exc}")
