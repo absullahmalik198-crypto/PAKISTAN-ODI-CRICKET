@@ -1,11 +1,11 @@
 from pathlib import Path
 import pickle
-from flask import Flask, jsonify, render_template, request
 import pandas as pd
+import streamlit as st
 
-app = Flask(__name__)
+st.set_page_config(page_title="Pakistan ODI Cricket Score Predictor", layout="centered")
 
-MODEL_PATH = Path(__file__).parent / "best_odi_model.pkl"
+MODEL_PATH = Path(__file__).resolve().parent / "best_odi_model.pkl"
 
 FEATURE_COLUMNS = [
     "Team",
@@ -18,42 +18,48 @@ FEATURE_COLUMNS = [
     "Run Rate",
 ]
 
-with open(MODEL_PATH, "rb") as file:
-    model = pickle.load(file)
+
+@st.cache_resource
+def load_model(model_path: Path):
+    if not model_path.exists():
+        raise FileNotFoundError(f"Model file not found at: {model_path}")
+    with model_path.open("rb") as file:
+        return pickle.load(file)
 
 
-@app.route("/")
-def home():
-    return render_template("index.html")
+st.title("Pakistan ODI Cricket Score Predictor")
 
+try:
+    model = load_model(MODEL_PATH)
+except Exception as exc:
+    st.error(f"Failed to load model: {exc}")
+    st.stop()
 
-@app.route("/api/predict", methods=["POST"])
-def predict():
+with st.form("prediction_form"):
+    team = st.text_input("Team", value="Pakistan")
+    opponent = st.text_input("Opponent", value="India")
+    ground = st.text_input("Ground", value="Gaddafi Stadium")
+    country = st.text_input("Country", value="Pakistan")
+    year = st.number_input("Year", min_value=1971, max_value=2030, value=2025, step=1)
+    overs = st.number_input("Overs", min_value=1, max_value=50, value=50, step=1)
+    run_rate = st.number_input("Run Rate", min_value=0.0, max_value=20.0, value=5.8, step=0.1)
+    submitted = st.form_submit_button("Predict Score")
+
+if submitted:
+    input_data = {
+        "Team": team.strip(),
+        "Opponent": opponent.strip(),
+        "Ground": ground.strip(),
+        "Country": country.strip(),
+        "Format": "ODI",
+        "Year": int(year),
+        "Overs": int(overs),
+        "Run Rate": float(run_rate),
+    }
+
     try:
-        data = request.get_json(force=True)
-
-        input_data = {
-            "Team": data.get("team"),
-            "Opponent": data.get("opponent"),
-            "Ground": data.get("ground"),
-            "Country": data.get("country"),
-            "Format": "ODI",
-            "Year": int(data.get("year")),
-            "Overs": int(data.get("overs")),
-            "Run Rate": float(data.get("run_rate", 0)),
-        }
-
         input_df = pd.DataFrame([input_data], columns=FEATURE_COLUMNS)
         prediction = model.predict(input_df)[0]
-
-        return jsonify({"prediction": round(float(prediction), 2)})
-
-    except Exception as error:
-        return jsonify({
-            "error": str(error),
-            "error_type": type(error).__name__,
-        }), 500
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8502, debug=False, use_reloader=False)
+        st.success(f"Predicted Score: {round(float(prediction), 2)}")
+    except Exception as exc:
+        st.error(f"Prediction failed: {exc}")
