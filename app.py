@@ -18,7 +18,7 @@ st.set_page_config(
 # --------------------------------
 # 2. LOAD TRAINED MODEL
 # --------------------------------
-=======
+
 st.set_page_config(page_title="Pakistan ODI Cricket Score Predictor", layout="centered")
 
 
@@ -58,7 +58,7 @@ FEATURE_COLUMNS = [
     "Opponent_Team",
 ]
 
-<<<<<<< HEAD
+
 # --------------------------------
 # 4. APPLICATION TITLE
 # --------------------------------
@@ -98,11 +98,11 @@ GROUNDS = [
 
 TOSS_OPTIONS = ["Win", "Lose", "win"]
 SELECTION_OPTIONS = ["Batting", "Bowling"]
->>>>>>> 360a296ab5a458c2e2d042d0970ce9e4b1cf9b6f
+
 
 st.title("🏏 ODI CRICKET SCORE PREDICTOR")
 
-<<<<<<< HEAD
+
 st.write(
     "Predict the expected ODI cricket score "
     "using a trained Machine Learning model."
@@ -114,7 +114,7 @@ def load_model(model_path: Path):
         raise FileNotFoundError(f"Model file not found at: {model_path}")
     with model_path.open("rb") as file:
         return pickle.load(file)
->>>>>>> 360a296ab5a458c2e2d042d0970ce9e4b1cf9b6f
+
 
 st.divider()
 
@@ -188,7 +188,7 @@ st.divider()
 
 if st.button("🏏 PREDICT ODI SCORE", use_container_width=True):
 
-<<<<<<< HEAD
+
     try:
 
         # Prepare user input
@@ -234,7 +234,7 @@ if st.button("🏏 PREDICT ODI SCORE", use_container_width=True):
 
 
   
-=======
+
 st.title("Pakistan ODI Cricket Score Predictor")
 
 try:
@@ -301,4 +301,4 @@ if submitted:
             st.success(f"Predicted Score: {round(float(prediction), 2)}")
         except Exception as exc:
             st.error(f"Prediction failed: {exc}")
->>>>>>> 360a296ab5a458c2e2d042d0970ce9e4b1cf9b6f
+
