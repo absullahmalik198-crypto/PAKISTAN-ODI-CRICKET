@@ -43,7 +43,22 @@ def load_model(model_path: Path):
 
 # 4. HEADER (once)
 st.title("🏏 ODI CRICKET SCORE PREDICTOR")
-st.write("Predict the expected ODI cricket score using a trained Machine Learning model.")
+st.subheader("Machine Learning Based Score Prediction")
+
+st.image(
+    "https://images.unsplash.com/photo-1531415074968-036ba1b575da",
+    caption="International Cricket",
+    use_container_width=True,
+)
+
+info1, info2, info3 = st.columns(3)
+with info1:
+    st.info("ODI FORMAT")
+with info2:
+    st.info("MACHINE LEARNING")
+with info3:
+    st.info("SCORE PREDICTION")
+
 st.divider()
 
 try:
