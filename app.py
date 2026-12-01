@@ -1,113 +1,38 @@
-
 from pathlib import Path
 import pickle
+
 import pandas as pd
 import streamlit as st
 
-
-# --------------------------------
-# 1. PAGE CONFIGURATION
-# --------------------------------
-
+# 1. PAGE CONFIGURATION (only once, must be first)
 st.set_page_config(
     page_title="ODI Cricket Score Predictor",
     page_icon="🏏",
-    layout="wide"
+    layout="wide",
 )
 
-# --------------------------------
-# 2. LOAD TRAINED MODEL
-# --------------------------------
-
-st.set_page_config(page_title="Pakistan ODI Cricket Score Predictor", layout="centered")
-
-
+# 2. CONSTANTS
 MODEL_PATH = Path(__file__).resolve().parent / "best_odi_model.pkl"
 
-@st.cache_resource
-def load_model():
-    with open(MODEL_PATH, "rb") as file:
-        model = pickle.load(file)
-    return model
-
-model = load_model()
-
-# --------------------------------
-# 3. FEATURE COLUMNS
-# --------------------------------
-
 FEATURE_COLUMNS = [
-    "Team",
-    "Opponent",
-    "Format",
-    "Ground",
-    "Year",
-    "Toss",
-    "Selection",
-    "Wicket Lost",
-    "Fours",
-    "Sixes",
-    "Extras",
-    "Run Rate",
-    "Avg Bat Strike Rate",
-    "Highest Score",
-    "Wicket Taken",
-    "Given Extras",
-    "Highest Individual wicket",
-    "Batting_Team",
-    "Opponent_Team",
+    "Team", "Opponent", "Format", "Ground", "Year", "Toss", "Selection",
+    "Wicket Lost", "Fours", "Sixes", "Extras", "Run Rate",
+    "Avg Bat Strike Rate", "Highest Score", "Wicket Taken", "Given Extras",
+    "Highest Individual wicket", "Batting_Team", "Opponent_Team",
 ]
 
-
-# --------------------------------
-# 4. APPLICATION TITLE
-# --------------------------------
-
-TEAMS = [
-    "Afghanistan",
-    "Bangladesh",
-    "Hong Kong",
-    "India",
-    "Pakistan",
-    "Sri Lanka",
-    "UAE",
-]
-
+TEAMS = ["Afghanistan", "Bangladesh", "Hong Kong", "India", "Pakistan", "Sri Lanka", "UAE"]
 FORMATS = ["ODI", "T20I"]
-
 GROUNDS = [
-    "Abu Dhabi",
-    "Chandigarh",
-    "Chattogram",
-    "Colombo(PSS)",
-    "Colombo(RPS)",
-    "Colombo(SSC)",
-    "Cuttack",
-    "Dambulla",
-    "Dhaka",
-    "Dubai(DSC)",
-    "Fatullah",
-    "Kandy",
-    "Karachi",
-    "Kolkata",
-    "Lahore",
-    "Mirpur",
-    "Moratuwa",
-    "Sharjah",
+    "Abu Dhabi", "Chandigarh", "Chattogram", "Colombo(PSS)", "Colombo(RPS)",
+    "Colombo(SSC)", "Cuttack", "Dambulla", "Dhaka", "Dubai(DSC)", "Fatullah",
+    "Kandy", "Karachi", "Kolkata", "Lahore", "Mirpur", "Moratuwa", "Sharjah",
 ]
-
-TOSS_OPTIONS = ["Win", "Lose", "win"]
+TOSS_OPTIONS = ["Win", "Lose"]
 SELECTION_OPTIONS = ["Batting", "Bowling"]
 
 
-st.title("🏏 ODI CRICKET SCORE PREDICTOR")
-
-
-st.write(
-    "Predict the expected ODI cricket score "
-    "using a trained Machine Learning model."
-)
-
+# 3. LOAD MODEL (once, cached)
 @st.cache_resource
 def load_model(model_path: Path):
     if not model_path.exists():
@@ -116,132 +41,19 @@ def load_model(model_path: Path):
         return pickle.load(file)
 
 
+# 4. HEADER (once)
+st.title("🏏 ODI CRICKET SCORE PREDICTOR")
+st.write("Predict the expected ODI cricket score using a trained Machine Learning model.")
 st.divider()
-
-# --------------------------------
-# 5. USER INPUT SECTION
-# --------------------------------
-
-st.header("Enter Match Details")
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    team = st.selectbox(
-        "Select Batting Team",
-        ["Pakistan", "India", "Australia", "England",
-         "South Africa", "New Zealand", "Sri Lanka",
-         "Bangladesh", "Afghanistan", "West Indies"]
-    )
-
-    opponent = st.selectbox(
-        "Select Opponent Team",
-        ["India", "Pakistan", "Australia", "England",
-         "South Africa", "New Zealand", "Sri Lanka",
-         "Bangladesh", "Afghanistan", "West Indies"]
-    )
-
-    ground = st.text_input(
-        "Enter Ground",
-        placeholder="Example: Lahore"
-    )
-
-    country = st.text_input(
-        "Enter Country",
-        placeholder="Example: Pakistan"
-    )
-
-with col2:
-
-    year = st.number_input(
-        "Select Year",
-        min_value=2000,
-        max_value=2027,
-        value=2026,
-        step=1
-    )
-
-    overs = st.selectbox(
-        "Select Overs",
-        [35, 50]
-    )
-
-    run_rate = st.number_input(
-        "Enter Run Rate",
-        min_value=0.0,
-        max_value=20.0,
-        value=0.0,
-        step=0.1
-    )
-
-    match_format = st.selectbox(
-        "Select Format",
-        ["ODI"]
-    )
-
-st.divider()
-
-# --------------------------------
-# 6. PREDICTION BUTTON
-# --------------------------------
-
-if st.button("🏏 PREDICT ODI SCORE", use_container_width=True):
-
-
-    try:
-
-        # Prepare user input
-        input_data = {
-            "Team": team,
-            "Opponent": opponent,
-            "Ground": ground,
-            "Country": country,
-            "Format": match_format,
-            "Year": int(year),
-            "Overs": int(overs),
-            "Run Rate": float(run_rate),
-        }
-
-        # Convert into DataFrame
-        input_df = pd.DataFrame(
-            [input_data],
-            columns=FEATURE_COLUMNS
-        )
-
-        # Predict score
-        prediction = model.predict(input_df)[0]
-
-        # Display result
-        st.success("Prediction Completed Successfully!")
-
-        st.subheader("Predicted ODI Score")
-
-        st.metric(
-            label="Expected Team Score",
-            value=f"{float(prediction):.2f} Runs"
-        )
-
-        st.write("### Match Information")
-
-        st.dataframe(input_df, use_container_width=True)
-
-    except Exception as error:
-
-        st.error(f"Prediction Error: {str(error)}")
-
-        st.write("Error Type:", type(error).__name__)
-
-
-  
-
-st.title("Pakistan ODI Cricket Score Predictor")
 
 try:
     model = load_model(MODEL_PATH)
 except Exception as exc:
     st.error(f"Failed to load model: {exc}")
     st.stop()
+
+# 5. INPUT FORM (one form only)
+st.header("Enter Match Details")
 
 with st.form("prediction_form"):
     col1, col2 = st.columns(2)
@@ -267,8 +79,9 @@ with st.form("prediction_form"):
         given_extras = st.number_input("Given Extras", min_value=0, max_value=100, value=10, step=1)
         highest_ind_wicket = st.number_input("Highest Individual wicket", min_value=0, max_value=10, value=3, step=1)
 
-    submitted = st.form_submit_button("Predict Score")
+    submitted = st.form_submit_button("🏏 PREDICT ODI SCORE", use_container_width=True)
 
+# 6. PREDICTION
 if submitted:
     if batting_team == bowling_team:
         st.warning("Batting Team and Bowling / Opponent Team must be different.")
@@ -298,7 +111,11 @@ if submitted:
         try:
             input_df = pd.DataFrame([input_data], columns=FEATURE_COLUMNS)
             prediction = model.predict(input_df)[0]
-            st.success(f"Predicted Score: {round(float(prediction), 2)}")
+
+            st.success("Prediction Completed Successfully!")
+            st.metric(label="Expected Team Score", value=f"{float(prediction):.0f} Runs")
+
+            st.write("### Match Information")
+            st.dataframe(input_df, use_container_width=True)
         except Exception as exc:
             st.error(f"Prediction failed: {exc}")
-
